@@ -1,0 +1,53 @@
+@startuml
+actor "p : Passager" as P
+participant "app : AppMobile" as APP
+participant "srv : ServeurUber" as SRV
+participant "gps : ServiceGPS" as GPS
+participant "match : ServiceMatching" as MATCH
+participant "app_c : AppChauffeur" as APPC
+actor "c : Chauffeur" as C
+participant "pay : ServicePaiement" as PAY
+
+P -> APP : 1 : saisirDestination(destination)
+APP -> SRV : 2 : demanderCourse(positionPassager, destination)
+SRV -> GPS : 3 : calculerItineraire(positionPassager, destination)
+GPS --> SRV : 4 : itineraire(distance, duree)
+SRV -> SRV : 5 : calculerPrix(distance, duree)
+SRV --> APP : 6 : afficherPrixEstime(12.50)
+P -> APP : 7 : confirmerCourse()
+APP -> SRV : 8 : confirmerCourse(passagerId)
+
+SRV -> MATCH : 9 : trouverChauffeur(position)
+
+alt Chauffeur disponible trouvé
+  MATCH --> SRV : 10 : chauffeur(chauffeurId, eta)
+  SRV -> APPC : 11 : envoyerDemande(passager, destination)
+  C -> APPC : 12 : accepterCourse()
+  APPC -> SRV : 13 : courseAcceptee(chauffeurId)
+  SRV --> APP : 14 : chauffeurTrouve(nom, photo, plaque, eta)
+  APP --> P : 15 : afficher("Karim arrive dans 3 min")
+
+  loop Suivi GPS en temps réel
+    APPC -> SRV : 16 : mettreAJourPosition(lat, lng)
+    SRV --> APP : 17 : positionChauffeur(lat, lng)
+  end
+
+  C -> APPC : 18 : signalerArrivee()
+  APPC -> SRV : 19 : chauffeurArrive()
+  SRV --> APP : 20 : notification("Votre chauffeur est arrivé")
+  C -> APPC : 21 : demarrerCourse()
+  APPC -> SRV : 22 : courseDemarree()
+  C -> APPC : 23 : terminerCourse()
+  APPC -> SRV : 24 : courseTerminee(distanceReelle, duree)
+  SRV -> PAY : 25 : debiterPassager(montantFinal, moyen)
+  PAY --> SRV : 26 : paiementConfirme()
+  SRV --> APP : 27 : courseTerminee(recu, montant)
+  SRV --> APPC : 28 : versementChauffeur(montant)
+  APP --> P : 29 : demanderNotation()
+
+else Aucun chauffeur disponible
+  MATCH --> SRV : 10b : aucunChauffeur()
+  SRV --> APP : 11b : erreur("Aucun chauffeur disponible")
+  APP --> P : 12b : afficher("Réessayez plus tard")
+end
+@enduml

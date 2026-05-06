@@ -1,0 +1,112 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Utilisateur {
+  - id : String
+  - nom : String
+  - prenom : String
+  - email : String
+  - telephone : String
+  - motDePasse : String
+  - dateInscription : Date
+  - statut : String
+  + seConnecter(email:String, mdp:String) : boolean
+  + seDeconnecter() : void
+  + modifierProfil(nom:String, tel:String) : void
+  + consulterHistorique() : List
+}
+
+class Passager {
+  - noteGlobale : float
+  + demanderCourse(origine:String, destination:String) : Course
+  + annulerCourse(courseId:String) : void
+  + payerCourse(courseId:String, moyen:String) : boolean
+  + noterChauffeur(note:int, commentaire:String) : void
+}
+
+class Chauffeur {
+  - permisConduire : String
+  - noteGlobale : float
+  - solde : float
+  - disponible : boolean
+  - positionActuelle : Coordonnees
+  + accepterCourse(courseId:String) : void
+  + refuserCourse(courseId:String) : void
+  + demarrerCourse() : void
+  + terminerCourse() : void
+  + mettreAJourPosition(lat:float, lng:float) : void
+  + noterPassager(note:int) : void
+}
+
+class Vehicule {
+  - id : String
+  - marque : String
+  - modele : String
+  - couleur : String
+  - immatriculation : String
+  - annee : int
+  - categorie : String
+  + getInfos() : String
+}
+
+class Course {
+  - id : String
+  - dateHeure : Date
+  - distanceKm : float
+  - dureeMin : int
+  - prixEstime : float
+  - prixFinal : float
+  - statut : String
+  + calculerPrixFinal() : float
+  + annuler() : void
+  + demarrer() : void
+  + terminer() : void
+}
+
+class Coordonnees {
+  - latitude : float
+  - longitude : float
+  - adresse : String
+  + getAdresse() : String
+}
+
+class Paiement {
+  - id : String
+  - montant : float
+  - date : Date
+  - methode : String
+  - statut : String
+  + traiter() : boolean
+  + rembourser() : void
+}
+
+class Notation {
+  - note : int
+  - commentaire : String
+  - date : Date
+  + valider() : boolean
+}
+
+class Notification {
+  - id : String
+  - message : String
+  - type : String
+  - dateEnvoi : Date
+  + envoyer() : void
+}
+
+' Relations
+Utilisateur <|-- Passager
+Utilisateur <|-- Chauffeur
+
+Chauffeur "1" *-- "1" Vehicule : possède
+
+Passager "1" -- "0..*" Course : demande >
+Chauffeur "1" -- "0..*" Course : effectue >
+
+Course "1" *-- "2" Coordonnees : contient >
+Course "1" -- "1" Paiement : génère >
+Course "1" -- "0..2" Notation : reçoit >
+
+Utilisateur "1" -- "0..*" Notification : reçoit >
+@enduml

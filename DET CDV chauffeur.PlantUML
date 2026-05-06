@@ -1,0 +1,16 @@
+@startuml
+[*] --> Inactif : inscription() / validerDossier()
+
+Inactif --> Disponible : seConnecter() [dossier validé]
+Disponible --> EnCourse : accepterCourse(courseId)
+Disponible --> Inactif : seDeconnecter()
+
+EnCourse --> EnRoute : courseAcceptee() \n/ activerGPS()
+EnRoute --> Arrive : signalerArrivee()
+Arrive --> CourseEnCours : demarrerCourse()
+CourseEnCours --> Disponible : terminerCourse() \n/ crediterSolde()
+
+Disponible --> Suspendu : signalerInfraction() \n[admin]
+Suspendu --> Disponible : leverSuspension() [admin]
+Suspendu --> [*] : bannir() [admin]
+@enduml

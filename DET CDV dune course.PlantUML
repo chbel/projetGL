@@ -1,0 +1,28 @@
+@startuml
+[*] --> EnAttente : créerCourse() / assignerNumero()
+
+EnAttente --> RechercheChaufeur : confirmerCourse(passagerId)
+RechercheChaufeur --> ChaufeurAssigne : accepterCourse(chauffeurId) \n[chauffeur disponible]
+RechercheChaufeur --> Annulee : after(60s) [aucun chauffeur] \n/ notifierPassager()
+
+ChaufeurAssigne --> ChaufeurEnRoute : courseAcceptee() \n/ notifierPassager(eta)
+ChaufeurEnRoute --> ChaufeurArrive : signalerArrivee() \n/ notifierPassager()
+
+ChaufeurArrive --> EnCours : demarrerCourse() \n[passager monte]
+EnCours --> Terminee : terminerCourse() \n/ calculerPrixFinal()
+
+Terminee --> Payee : debiterPassager() \n[paiement OK]
+Terminee --> EchecPaiement : debiterPassager() \n[paiement echoue]
+EchecPaiement --> Payee : retenterPaiement() \n[OK]
+EchecPaiement --> Litige : signalerProbleme()
+
+Payee --> Notee : noterChauffeur() \nnoterPassager()
+Notee --> [*]
+
+EnAttente --> Annulee : annulerCourse() \n[delai < 2 min] / sansFrais()
+ChaufeurAssigne --> Annulee : annulerCourse() \n[delai > 2 min] / debiterFrais()
+Annulee --> [*]
+
+Litige --> Remboursee : validerLitige() \n[admin] / rembourserPassager()
+Remboursee --> [*]
+@enduml

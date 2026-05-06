@@ -1,0 +1,25 @@
+@startuml
+actor "p : Passager" as P
+participant "app : AppMobile" as APP
+participant "srv : ServeurUber" as SRV
+participant "app_c : AppChauffeur" as APPC
+actor "c : Chauffeur" as C
+participant "pay : ServicePaiement" as PAY
+
+P -> APP : 1 : demanderAnnulation(courseId)
+APP -> SRV : 2 : annulerCourse(courseId, passagerId)
+SRV -> SRV : 3 : verifierDelaiAnnulation(courseId)
+
+alt Annulation sans frais (< 2 min)
+  SRV --> APP : 4a : courseAnnulee()
+  SRV -> APPC : 5a : notifierAnnulation(courseId)
+  APPC --> C : 6a : afficher("Course annulée par le passager")
+  APP --> P : 7a : afficher("Course annulée sans frais")
+
+else Annulation avec frais (> 2 min)
+  SRV -> PAY : 4b : debiterFraisAnnulation(passagerId, frais)
+  PAY --> SRV : 5b : paiementConfirme()
+  SRV --> APP : 6b : courseAnnulee(frais)
+  APP --> P : 7b : afficher("Course annulée, frais : 2.00 TND")
+end
+@enduml
